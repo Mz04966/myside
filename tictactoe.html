@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>井字棋</title>
+  <style>
+    body { text-align: center; font-family: sans-serif; background: #f4f6f8; padding-top: 50px; }
+    .board { display: grid; grid-template-columns: repeat(3, 100px); gap: 5px; justify-content: center; margin: 20px auto; }
+    .cell { width: 100px; height: 100px; background: #fff; border-radius: 8px; font-size: 50px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .cell:hover { background: #f0f4f8; }
+    button { padding: 10px 20px; font-size: 16px; margin-top: 20px; cursor: pointer; border-radius: 6px; border: none; background: #0366d6; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>井字棋</h2>
+  <h3 id="status">轮到 X 了</h3>
+  <div class="board" id="board"></div>
+  <button onclick="initGame()">重新开始</button>
+  <script>
+    let state = ["", "", "", "", "", "", "", "", ""];
+    let current = "X";
+    let active = true;
+    const winCond = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    
+    function initGame() {
+      state = ["", "", "", "", "", "", "", "", ""];
+      current = "X"; active = true;
+      document.getElementById("status").innerText = "轮到 X 了";
+      render();
+    }
+    
+    function render() {
+      const board = document.getElementById("board");
+      board.innerHTML = state.map((val, i) => `<div class="cell" onclick="play(${i})">${val}</div>`).join("");
+    }
+    
+    function play(i) {
+      if(state[i] !== "" || !active) return;
+      state[i] = current;
+      render();
+      if(checkWin()) {
+        document.getElementById("status").innerText = current + " 获胜！";
+        active = false;
+      } else if(!state.includes("")) {
+        document.getElementById("status").innerText = "平局！";
+        active = false;
+      } else {
+        current = current === "X" ? "O" : "X";
+        document.getElementById("status").innerText = "轮到 " + current + " 了";
+      }
+    }
+    
+    function checkWin() {
+      return winCond.some(c => state[c[0]] !== "" && state[c[0]] === state[c[1]] && state[c[0]] === state[c[2]]);
+    }
+    initGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>贪吃蛇</title>
+  <style>
+    body { text-align: center; font-family: sans-serif; background: #f4f6f8; padding-top: 20px; margin: 0; touch-action: manipulation; }
+    canvas { background: #222; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); max-width: 100%; }
+    p { color: #666; margin-top: 10px; font-size: 14px; }
+    
+    /* 手机控制面板样式 */
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .row { display: flex; gap: 60px; }
+    .btn {
+      width: 60px; height: 60px;
+      background: #fff;
+      border: 2px solid #0366d6;
+      color: #0366d6;
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .btn:active { background: #0366d6; color: #fff; }
+    
+    /* 电脑端隐藏虚拟按键，手机端显示 */
+    @media (min-width: 768px) {
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h2>贪吃蛇</h2>
+  <canvas id="game" width="300" height="300"></canvas>
+  <p>电脑使用键盘 ↑ ↓ ← → 控制</p>
+  <p>手机请点击下方按钮</p>
+
+  <!-- 手机虚拟按键 -->
+  <div class="controls">
+    <button class="btn" onclick="setDir('UP')">↑</button>
+    <div class="row">
+      <button class="btn" onclick="setDir('LEFT')">←</button>
+      <button class="btn" onclick="setDir('DOWN')">↓</button>
+      <button class="btn" onclick="setDir('RIGHT')">→</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const box = 15;
+    let snake, direction, food, game;
+    
+    function init() {
+      snake = [{x: 150, y: 150}, {x: 135, y: 150}, {x: 120, y: 150}]; // 初始长度3
+      direction = "RIGHT";
+      food = {x: Math.floor(Math.random()*20)*box, y: Math.floor(Math.random()*20)*box};
+      if(game) clearInterval(game);
+      game = setInterval(draw, 150);
+    }
+    
+    // 统一的改变方向函数（防止反向死亡）
+    function setDir(newDir) {
+      if(newDir === "UP" && direction !== "DOWN") direction = "UP";
+      if(newDir === "DOWN" && direction !== "UP") direction = "DOWN";
+      if(newDir === "LEFT" && direction !== "RIGHT") direction = "LEFT";
+      if(newDir === "RIGHT" && direction !== "LEFT") direction = "RIGHT";
+    }
+
+    // 键盘控制
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "ArrowUp") setDir("UP");
+      if(e.key === "ArrowDown") setDir("DOWN");
+      if(e.key === "ArrowLeft") setDir("LEFT");
+      if(e.key === "ArrowRight") setDir("RIGHT");
+    });
+
+    function draw() {
+      ctx.fillStyle = "#222"; ctx.fillRect(0, 0, 300, 300);
+      
+      // 画食物
+      ctx.fillStyle = "#e74c3c"; ctx.fillRect(food.x, food.y, box, box);
+      
+      // 画蛇
+      for(let i=0; i<snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "#2ecc71" : "#27ae60";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+      }
+      
+      // 移动逻辑
+      let headX = snake[0].x, headY = snake[0].y;
+      if(direction === "LEFT") headX -= box;
+      if(direction === "RIGHT") headX += box;
+      if(direction === "UP") headY -= box;
+      if(direction === "DOWN") headY += box;
+      
+      // 吃到食物
+      if(headX === food.x && headY === food.y) {
+        food = {x: Math.floor(Math.random()*20)*box, y: Math.floor(Math.random()*20)*box};
+      } else {
+        snake.pop(); // 没吃到就缩尾巴
+      }
+      
+      let newHead = {x: headX, y: headY};
+      
+      // 碰撞检测（撞墙或撞自己）
+      if(headX < 0 || headX >= 300 || headY < 0 || headY >= 300 || 
+         snake.some(s => s.x === headX && s.y === headY)) {
+        alert("游戏结束！得分: " + (snake.length - 3));
+        init();
+        return;
+      }
+      snake.unshift(newHead);
+    }
+    
+    init();
+  </script>
+</body>
+</html>

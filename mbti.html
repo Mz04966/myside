@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MBTI 人格深度解析测试</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, sans-serif; background: #f4f6f8; color: #222; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .container { background: #fff; max-width: 600px; width: 100%; padding: 30px 20px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    h1 { font-size: 24px; text-align: center; margin-bottom: 10px; color: #0366d6; }
+    .subtitle { text-align: center; color: #888; font-size: 14px; margin-bottom: 30px; }
+    .hidden { display: none !important; }
+    
+    /* 模式选择页 */
+    .mode-btn { display: block; width: 100%; padding: 20px; margin-bottom: 15px; background: #f8f9fa; border: 2px solid #e3e6ea; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.2s; }
+    .mode-btn:hover { border-color: #0366d6; background: #f0f4f8; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .mode-btn h3 { font-size: 18px; color: #0366d6; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .mode-btn h3 span { font-size: 12px; background: #0366d6; color: #fff; padding: 2px 8px; border-radius: 10px; }
+    .mode-btn p { font-size: 13px; color: #666; }
+
+    /* 进度条 */
+    .progress-text { font-size: 13px; color: #888; text-align: center; margin-bottom: 10px; }
+    .progress-bar { height: 6px; background: #e3e6ea; border-radius: 3px; overflow: hidden; margin-bottom: 25px; }
+    .progress-inner { height: 100%; background: #0366d6; width: 0%; transition: width 0.3s; }
+
+    /* 题目和5级选项 */
+    .question { font-size: 17px; font-weight: bold; margin-bottom: 25px; line-height: 1.5; text-align: center; color: #333; min-height: 50px; }
+    .options-5 { display: flex; flex-direction: column; gap: 10px; }
+    .option { display: flex; align-items: center; padding: 12px 20px; background: #f8f9fa; border: 2px solid #e3e6ea; border-radius: 10px; font-size: 15px; cursor: pointer; transition: 0.2s; color: #444; }
+    .option:hover { border-color: #0366d6; background: #f0f4f8; }
+    .circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #ccc; margin-right: 15px; display: flex; align-items: center; justify-content: center; }
+    .option:hover .circle { border-color: #0366d6; }
+
+    /* 加载动画 */
+    .loading { text-align: center; padding: 50px 0; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #e3e6ea; border-top: 4px solid #0366d6; border-radius: 50%; margin: 0 auto 20px auto; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* 结果页 */
+    .result-header { text-align: center; margin-bottom: 20px; }
+    .result-type { font-size: 52px; font-weight: bold; color: #0366d6; letter-spacing: 2px; }
+    .result-name { font-size: 22px; font-weight: bold; margin-bottom: 10px; color: #111; }
+    
+    /* 维度进度条 */
+    .dimension-bars { margin: 25px 0; padding: 15px; background: #f8f9fa; border-radius: 10px; border: 1px solid #e3e6ea; }
+    .dim-row { margin-bottom: 20px; font-size: 13px; }
+    .dim-labels { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; color: #444; }
+    .dim-bar-bg { height: 10px; background: #e3e6ea; border-radius: 5px; display: flex; overflow: hidden; position: relative; }
+    .dim-bar-left { background: #0366d6; transition: width 0.8s; height: 100%; }
+    .dim-bar-right { background: #e74c3c; transition: width 0.8s; height: 100%; }
+    .dim-note { font-size: 12px; color: #888; margin-top: 4px; display: flex; justify-content: space-between; }
+
+    /* 专家版深度报告卡片 */
+    .report-card { background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+    .report-card h3 { font-size: 16px; color: #0366d6; margin-bottom: 10px; border-bottom: 1px dashed #e3e6ea; padding-bottom: 5px; }
+    .report-card p { font-size: 14px; color: #444; line-height: 1.6; text-align: justify; }
+    .report-card ul { padding-left: 20px; font-size: 14px; color: #444; line-height: 1.6; }
+
+    .btn-restart { display: block; width: 100%; padding: 14px; background: #0366d6; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 欢迎与模式选择页 -->
+    <div id="start-screen">
+      <h1>MBTI 人格深度解析</h1>
+      <p class="subtitle">请选择测试模式（5级精准量表）</p>
+      
+      <div class="mode-btn" onclick="startTest('fast')">
+        <h3>⚡ 快速版 (12题)</h3>
+        <p>时间约 1 分钟，快速了解你的基础倾向。</p>
+      </div>
+      
+      <div class="mode-btn" onclick="startTest('pro')">
+        <h3>🎓 专业版 (24题)</h3>
+        <p>时间约 3 分钟，多维度评估，精准测算倾向百分比。</p>
+      </div>
+
+      <div class="mode-btn" onclick="startTest('expert')">
+        <h3>🏆 专家深度版 (48题) </h3>
+        <p>时间约 6 分钟，深度挖掘潜意识。生成含优势、盲点、职业的万字级深度报告。</p>
+      </div>
+    </div>
+
+    <!-- 题目页 -->
+    <div id="question-screen" class="hidden">
+      <div class="progress-text">题目 <span id="current-num">1</span> / <span id="total-num">12</span></div>
+      <div class="progress-bar"><div class="progress-inner" id="progress-bar"></div></div>
+      
+      <div class="question" id="question-text">题目内容</div>
+      
+      <div class="options-5">
+        <div class="option" onclick="selectOption(2)"><div class="circle"></div>非常同意</div>
+        <div class="option" onclick="selectOption(1)"><div class="circle"></div>比较同意</div>
+        <div class="option" onclick="selectOption(0)"><div class="circle"></div>不确定 / 中立</div>
+        <div class="option" onclick="selectOption(-1)"><div class="circle"></div>比较不同意</div>
+        <div class="option" onclick="selectOption(-2)"><div class="circle"></div>非常不同意</div>
+      </div>
+    </div>
+
+    <!-- 加载中 -->
+    <div id="loading-screen" class="hidden">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p style="color:#666; font-weight:bold;">正在解析你的人格模型...</p>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="result-screen" class="hidden">
+      <div class="result-header">
+        <div class="result-type" id="result-type">INFP</div>
+        <div class="result-name" id="result-name">调停者</div>
+      </div>
+      
+      <!-- 维度倾向分析 -->
+      <div class="dimension-bars">
+        <div class="dim-row">
+          <div class="dim-labels"><span>外向 (E) <span id="pct-E"></span></span><span><span id="pct-I"></span> 内倾 (I)</span></div>
+          <div class="dim-bar-bg"><div class="dim-bar-left" id="bar-E"></div><div class="dim-bar-right" id="bar-I"></div></div>
+          <div class="dim-note"><span id="note-E"></span><span id="note-I"></span></div>
+        </div>
+        <div class="dim-row">
+          <div class="dim-labels"><span>实感 (S) <span id="pct-S"></span></span><span><span id="pct-N"></span> 直觉 (N)</span></div>
+          <div class="dim-bar-bg"><div class="dim-bar-left" id="bar-S"></div><div class="dim-bar-right" id="bar-N"></div></div>
+          <div class="dim-note"><span id="note-S"></span><span id="note-N"></span></div>
+        </div>
+        <div class="dim-row">
+          <div class="dim-labels"><span>思考 (T) <span id="pct-T"></span></span><span><span id="pct-F"></span> 情感 (F)</span></div>
+          <div class="dim-bar-bg"><div class="dim-bar-left" id="bar-T"></div><div class="dim-bar-right" id="bar-F"></div></div>
+          <div class="dim-note"><span id="note-T"></span><span id="note-F"></span></div>
+        </div>
+        <div class="dim-row">
+          <div class="dim-labels"><span>判断 (J) <span id="pct-J"></span></span><span><span id="pct-P"></span> 感知 (P)</span></div>
+          <div class="dim-bar-bg"><div class="dim-bar-left" id="bar-J"></div><div class="dim-bar-right" id="bar-P"></div></div>
+          <div class="dim-note"><span id="note-J"></span><span id="note-P"></span></div>
+        </div>
+      </div>
+
+      <!-- 深度报告区（仅专家版显示） -->
+      <div id="expert-report" class="hidden">
+        <div class="report-card">
+          <h3>💡 核心优势</h3>
+          <p id="rep-strength"></p>
+        </div>
+        <div class="report-card">
+          <h3>⚠️ 潜在盲点</h3>
+          <p id="rep-blindness"></p>
+        </div>
+        <div class="report-card">
+          <h3>💼 职业倾向</h3>
+          <ul id="rep-career"></ul>
+        </div>
+        <div class="report-card">
+          <h3>❤️ 相处之道</h3>
+          <p id="rep-relationship"></p>
+        </div>
+      </div>
+
+      <button class="btn-restart" onclick="location.reload()">重新测试</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= 题库系统 =================
+    // 快速版（12题）
+    const fastQuestions = [
+      { q: "在聚会中，我通常能轻松地和陌生人聊起来。", dim: "EI", dir: 1 },
+      { q: "比起天马行空的想象，我更看重实际经验和事实。", dim: "SN", dir: 1 },
+      { q: "做决定时，我会优先考虑逻辑和客观事实，而不是他人的感受。", dim: "TF", dir: 1 },
+      { q: "我喜欢提前把一天的计划安排好，并按部就班地执行。", dim: "JP", dir: 1 },
+      { q: "经历一整天的社交后，我需要独处来恢复精力。", dim: "EI", dir: -1 },
+      { q: "我经常思考事物背后的深层含义和未来的可能性。", dim: "SN", dir: -1 },
+      { q: "朋友难过时，我更倾向于先安抚他的情绪，而不是帮他分析对错。", dim: "TF", dir: -1 },
+      { q: "我不喜欢被死板的规则束缚，更喜欢随性发挥。", dim: "JP", dir: -1 },
+      { q: "我更喜欢成为人群中的焦点，而不是坐在角落里观察。", dim: "EI", dir: 1 },
+      { q: "比起抽象的理论，具体的操作步骤更能吸引我。", dim: "SN", dir: 1 },
+      { q: "我很容易共情他人的痛苦，甚至有时会影响自己的情绪。", dim: "TF", dir: -1 },
+      { q: "我的书桌通常摆放得整整齐齐，物品有固定的位置。", dim: "JP", dir: 1 }
+    ];
+
+    // 专业版（24题）
+    const proQuestions = [
+      ...fastQuestions,
+      { q: "遇到问题时，我习惯先说出来讨论，边说边理清思路。", dim: "EI", dir: 1 },
+      { q: "我喜欢尝试新鲜事物，而不是一直遵循传统的做法。", dim: "SN", dir: -1 },
+      { q: "我觉得公平和规则比人情更重要。", dim: "TF", dir: 1 },
+      { q: "去旅游前，我必须要做好详细的攻略才会安心。", dim: "JP", dir: 1 },
+      { q: "比起当面沟通，我更倾向于用文字消息交流。", dim: "EI", dir: -1 },
+      { q: "我喜欢思考“如果...会怎样”的假设性问题。", dim: "SN", dir: -1 },
+      { q: "我认为保持理性客观，比照顾他人的情绪更重要。", dim: "TF", dir: 1 },
+      { q: "面对突发状况，我常常觉得手足无措，希望能按原计划来。", dim: "JP", dir: 1 },
+      { q: "我能在热闹的团队中感到充满活力。", dim: "EI", dir: 1 },
+      { q: "我更喜欢关注当下正在发生的事，而不是去忧虑未来。", dim: "SN", dir: 1 },
+      { q: "我常常被电影或小说里的情节感动落泪。", dim: "TF", dir: -1 },
+      { q: "我经常把东西随手乱放，觉得找得到就行。", dim: "JP", dir: -1 }
+    ];
+
+    // 专家版（48题）
+    const expertQuestions = [
+      ...proQuestions,
+      // E/I 深度题 (6题)
+      { q: "在电话铃响之前，我通常会预演一遍要说什么。", dim: "EI", dir: -1 },
+      { q: "当我在思考复杂问题时，我更倾向于找个人一起头脑风暴。", dim: "EI", dir: 1 },
+      { q: "我在人多的场合常常感到局促，甚至不知道该把手放在哪。", dim: "EI", dir: -1 },
+      { q: "我喜欢成为团队中的发言人，代表大家去沟通。", dim: "EI", dir: 1 },
+      { q: "相比于面对面的会议，我更喜欢通过邮件或文档来交流工作。", dim: "EI", dir: -1 },
+      { q: "认识新朋友对我来说是一件极其自然且轻松的事情。", dim: "EI", dir: 1 },
+      // S/N 深度题 (6题)
+      { q: "比起“怎么做”，我更关心“为什么”以及事物的发展规律。", dim: "SN", dir: -1 },
+      { q: "我是一个非常务实的人，很少去幻想那些不切实际的东西。", dim: "SN", dir: 1 },
+      { q: "我经常会有一些突如其来的灵感，并为之兴奋。", dim: "SN", dir: -1 },
+      { q: "在阅读时，我更关注文章的逻辑框架，而不是文笔的优美。", dim: "SN", dir: 1 },
+      { q: "我通常能敏锐地察觉到别人忽略的隐喻和潜台词。", dim: "SN", dir: -1 },
+      { q: "比起充满不确定性的未来，我更愿意脚踏实地过好现在。", dim: "SN", dir: 1 },
+      // T/F 深度题 (6题)
+      { q: "在辩论中，即使对方是我朋友，我也会不留情面地指出他的逻辑错误。", dim: "TF", dir: 1 },
+      { q: "我觉得这个世界更需要多一点温情和包容，而不是冷冰冰的规则。", dim: "TF", dir: -1 },
+      { q: "别人说我过于理智，甚至有时候显得有些冷漠。", dim: "TF", dir: 1 },
+      { q: "团队氛围不好的时候，我会非常难受，甚至影响工作效率。", dim: "TF", dir: -1 },
+      { q: "在做重大决定时，我通常会把利弊列出来，像个机器一样计算。", dim: "TF", dir: 1 },
+      { q: "我很容易察觉到周围人情绪的细微变化，并深受影响。", dim: "TF", dir: -1 },
+      // J/P 深度题 (6题)
+      { q: "如果我的计划被打乱，我会感到非常烦躁。", dim: "JP", dir: 1 },
+      { q: "我经常在出门前的最后一刻才决定穿什么或者带什么。", dim: "JP", dir: -1 },
+      { q: "我习惯把工作提前完成，讨厌那种临近死线的压迫感。", dim: "JP", dir: 1 },
+      { q: "比起按部就班，我更享受那种随心所欲、走到哪算哪的旅行。", dim: "JP", dir: -1 },
+      { q: "我喜欢把所有待办事项记在清单上，每划掉一项我就很有成就感。", dim: "JP", dir: 1 },
+      { q: "我的生活常常充满变化，但我总能游刃有余地应对。", dim: "JP", dir: -1 }
+    ];
+
+    // ================= 专家版深度报告库 =================
+    const expertReports = {
+      "INTJ": {
+        strength: "富有极强的战略眼光和独立思考能力，能够迅速洞察事物发展的底层逻辑。一旦确立目标，就能排除万难，制定周密计划并坚决执行。",
+        blindness: "有时过于追求理性和效率，忽略了周围人的情感需求，显得傲慢或冷酷。容易陷入完美主义，对他人和自己的期望过高。",
+        career: ["系统架构师", "战略规划师", "科研人员", "投资分析师", "独立开发者"],
+        relationship: "在感情中极其忠诚且专一，但往往不擅长用甜言蜜语表达。你需要一个能懂你深度思考、不无理取闹的伴侣。"
+      },
+      "INTP": {
+        strength: "极其缜密的逻辑思维，拥有强烈的好奇心，是天然的学者和解决复杂问题的专家。擅长在混乱中找规律，不盲从权威。",
+        blindness: "容易陷入“过度思考”而导致行动力迟缓（拖延症）。在人际交往中常显得心不在焉，被认为不接地气或缺乏共情。",
+        career: ["软件工程师", "数据科学家", "大学教授", "哲学家", "技术顾问"],
+        relationship: "你需要大量的个人空间。遇到分歧时，你倾向于“讲道理”，但要注意对方可能需要的是情绪拥抱而不是辩论赛。"
+      },
+      "ENTJ": {
+        strength: "天生的统帅，极具大局观，能迅速制定目标、调动资源。擅长在混乱中建立秩序，面对挫折越挫越勇，执行力极强。",
+        blindness: "强烈的控制欲和支配欲，容易给人带来压迫感。过于看重结果，可能会为了达成目标而忽略沿途的风景和他人感受。",
+        career: ["企业高管", "创业者", "项目经理", "律师", "商业顾问"],
+        relationship: "你是关系中的主导者，会积极地为双方的未来做规划。但要学会放慢脚步，倾听伴侣的心声，学会在感情中示弱。"
+      },
+      "ENTP": {
+        strength: "思维敏捷，极具创新精神，喜欢挑战常规和打破现状。擅长多线程处理问题，在辩论和头脑风暴中总能大放异彩。",
+        blindness: "兴趣广泛但容易三分钟热度，难以坚持到底。有时为了辩论而辩论，显得喜欢抬杠，可能会在无意中伤害别人。",
+        career: ["产品经理", "市场营销策划", "创意总监", "律师", "连续创业者"],
+        relationship: "有趣的灵魂，总能给伴侣带来新鲜感。然而你不喜欢被束缚，需要在关系中保持高度的自由度和智力上的碰撞。"
+      },
+      "INFJ": {
+        strength: "拥有极度敏锐的洞察力和惊人的共情力，能一眼看透他人的动机。是有远见的理想主义者，愿意为了信仰默默奉献。",
+        blindness: "容易过度消耗自己的能量去拯救他人，从而引发“同情心疲劳”。对完美有执念，一旦发现现实与理想落差过大容易崩溃。",
+        career: ["心理咨询师", "作家/编剧", "教育工作者", "公益组织负责人", "人力资源专家"],
+        relationship: "你渴望灵魂深处的共鸣。在感情中具有强烈的保护欲，但同时也极其敏感，容易因为对方的细微变化而陷入内耗。"
+      },
+      "INFP": {
+        strength: "内心世界极其丰富，富有极强的想象力和创造力。拥有坚定的道德底线和价值观，温和善良，是治愈者。",
+        blindness: "过于理想化，容易逃避冲突和现实压力。在做决策时过度依赖主观感受，容易陷入自我怀疑，执行力有时跟不上想法。",
+        career: ["小说家", "插画师", "编剧", "独立音乐人", "心理咨询师"],
+        relationship: "浪漫主义至上，渴望纯粹的爱情。你不喜欢强权沟通，如果一段关系让你必须伪装自己，你会毫不犹豫地选择逃跑。"
+      },
+      "ENFJ": {
+        strength: "极具人格魅力和感染力，擅长激励他人、凝聚团队。总是充满热情，能敏锐察觉集体的需求并积极提供帮助。",
+        blindness: "容易过度干涉他人的生活（“我是为你好”）。有时为了满足所有人，忽视了自己的需求，一旦得不到正向反馈会觉得被辜负。",
+        career: ["团队领导者", "公关总监", "培训讲师", "人事主管", "销售总监"],
+        relationship: "天生的恋爱脑和奉献者。你极其懂得如何照顾人，但要注意不要把伴侣“妈宝化”，同时也要学会接受对方的不完美。"
+      },
+      "ENFP": {
+        strength: "热情四射，脑子里的点子像烟花一样多。好奇心爆棚，适应力极强，能把快乐和正能量感染给身边的每一个人。",
+        blindness: "极其厌恶枯燥乏味的工作，容易分心和冲动。为了取悦他人或避免冲突，有时会做出承诺却难以兑现。",
+        career: ["广告文案", "公关媒介", "主播/主持人", "自由撰稿人", "旅行体验师"],
+        relationship: "充满激情的伴侣，能带你体验各种新鲜事物。你需要强烈的正向反馈，如果伴侣太过冷淡无趣，你很容易失去热情。"
+      },
+      "ISTJ": {
+        strength: "极其靠谱，极具责任感。做事脚踏实地，注重细节，拥有极强的执行力。答应别人的事，就算天塌下来也会完成。",
+        blindness: "有时过于墨守成规，排斥新事物。在人际交往中显得有些刻板、不懂浪漫，容易陷入“只认死理”的境地。",
+        career: ["财务审计", "公务员", "系统运维工程师", "法务合规", "质量控制"],
+        relationship: "你不擅长花言巧语，爱意全都体现在生活细节和实实在在的行动中。你需要一个能给你稳定的安全感、不折腾的伴侣。"
+      },
+      "ISFJ": {
+        strength: "温和、勤奋、极度忠诚。你就像一个默默无闻的守护者，总是在不经意间照顾到所有人的需求，是团队中的润滑剂。",
+        blindness: "不懂得拒绝，容易过度付出导致委屈。极其害怕冲突，为了维持表面的和平，常常压抑自己真实的需求。",
+        career: ["护士/医生", "行政主管", "小学教师", "社会工作者", "客户服务经理"],
+        relationship: "在恋爱中极其懂事，但这也意味着你容易受委屈。你需要一个懂你付出、并且能引导你表达不满的伴侣。"
+      },
+      "ESTJ": {
+        strength: "雷厉风行，极具领导力与组织能力。擅长将复杂混乱的局面理清，迅速制定规则并分配任务，是天生的管理者。",
+        blindness: "可能过于强势、固执，认为“规矩就是规矩”。有时候缺乏弹性，难以理解他人的情感诉求，显得不近人情。",
+        career: ["首席执行官", "工厂厂长", "军警指挥官", "供应链经理", "银行行长"],
+        relationship: "你对待感情非常负责任，会为家庭提供坚实的物质保障。但你需要学会放下身段，多给伴侣提供情绪价值。"
+      },
+      "ESFJ": {
+        strength: "热情、友善、乐于助人。极其注重和谐的人际关系，擅长组织聚会和照顾他人，是团队中极具凝聚力的核心。",
+        blindness: "非常在意别人的看法，容易为了迎合他人而迷失自我。面对批评时极其脆弱，难以接受自己的不完美。",
+        career: ["酒店经理", "公关专员", "活动策划", "销售代表", "幼儿园园长"],
+        relationship: "你是天生的“贤妻良母/顾家好男人”，极其愿意在家庭中付出。但你也要明白，你的价值并不完全取决于别人的评价。"
+      },
+      "ISTP": {
+        strength: "冷静、客观、动手能力极强。喜欢通过实践去解决问题，在突发危机面前能保持绝对的理智，是天生的技术专家。",
+        blindness: "容易冲动行事，有时会为了寻求刺激而冒险。情感表达非常困难，常给人一种冷漠、游离在状况之外的疏离感。",
+        career: ["机械工程师", "飞行员", "急救医生", "刑侦人员", "黑客/网络安全"],
+        relationship: "你需要大量自由支配的时间和空间，极其讨厌被管束。在感情中偏向于行动派，比起说“我爱你”，你更愿意帮对方修个电脑。"
+      },
+      "ISFP": {
+        strength: "极具审美天赋，温柔、随和。你活在当下，对周围的环境有极其敏锐的感知力，是天生的艺术家，不喜欢给别人添麻烦。",
+        blindness: "容易逃避冲突，遇到压力容易摆烂。极度缺乏长期规划，常常走一步看一步，可能会错失一些发展机会。",
+        career: ["摄影师", "设计师", "花艺师", "美妆造型师", "厨艺大师"],
+        relationship: "你追求的是简单、没有压力的陪伴。如果你感到被强迫或被过度索取，你会像受惊的小鹿一样悄悄离开。"
+      },
+      "ESTP": {
+        strength: "精力充沛，反应极快，极具现实感。擅长在真实的环境中解决问题，享受危机和风险带来的刺激，是天生的破局者。",
+        blindness: "有时过于冲动，缺乏长远规划。容易对单调的生活感到厌倦，可能会在无意中冒犯别人，显得不够敏感。",
+        career: ["销售总监", "创业者", "急救人员", "股票交易员", "职业运动员"],
+        relationship: "你是一个充满激情和趣味的伴侣，能带对方体验心跳加速的感觉。但你需要对方保持一定的新鲜感，否则容易觉得无聊。"
+      },
+      "ESFP": {
+        strength: "热情、阳光、极具表现力。你是聚会中的焦点，擅长活在当下，享受生活的每一刻，能用快乐轻易感染身边的每一个人。",
+        blindness: "非常容易分心，很难坚持长期且枯燥的计划。可能会为了眼前的享乐而忽略财务风险或未来的危机。",
+        career: ["演员", "娱乐主播", "导游", "时尚买手", "活动主持人"],
+        relationship: "你愿意把最好的东西都分享给伴侣，气氛担当。但你的情绪可能像过山车，并且不喜欢深刻且沉重的话题。"
+      }
+    };
+
+    const typeNames = {
+      "INTJ": "建筑师", "INTP": "逻辑学家", "ENTJ": "指挥官", "ENTP": "辩论家",
+      "INFJ": "提倡者", "INFP": "调停者", "ENFJ": "主人公", "ENFP": "竞选者",
+      "ISTJ": "物流师", "ISFJ": "守卫者", "ESTJ": "总经理", "ESFJ": "执政官",
+      "ISTP": "鉴赏家", "ISFP": "探险家", "ESTP": "企业家", "ESFP": "表演者"
+    };
+
+    // ================= 核心逻辑 =================
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let currentMode = 'fast';
+    let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+    function startTest(mode) {
+      currentMode = mode;
+      if (mode === 'fast') currentQuestions = fastQuestions;
+      else if (mode === 'pro') currentQuestions = proQuestions;
+      else if (mode === 'expert') currentQuestions = expertQuestions;
+      
+      currentIndex = 0;
+      scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("question-screen").classList.remove("hidden");
+      document.getElementById("total-num").innerText = currentQuestions.length;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      document.getElementById("current-num").innerText = currentIndex + 1;
+      document.getElementById("progress-bar").style.width = ((currentIndex) / currentQuestions.length * 100) + "%";
+      document.getElementById("question-text").innerText = q.q;
+    }
+
+    function selectOption(scoreVal) {
+      const q = currentQuestions[currentIndex];
+      const d1 = q.dim[0]; // 如E
+      const d2 = q.dim[1]; // 如I
+      
+      if (q.dir === 1) {
+        if (scoreVal > 0) scores[d1] += scoreVal;
+        else if (scoreVal < 0) scores[d2] += Math.abs(scoreVal);
+      } else {
+        if (scoreVal > 0) scores[d2] += scoreVal;
+        else if (scoreVal < 0) scores[d1] += Math.abs(scoreVal);
+      }
+      
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        renderQuestion();
+      } else {
+        // 显示加载动画
+        document.getElementById("question-screen").classList.add("hidden");
+        document.getElementById("loading-screen").classList.remove("hidden");
+        
+        // 模拟计算延迟，增加专业感
+        setTimeout(showResult, 1500);
+      }
+    }
+
+    function getNote(pct) {
+      if (pct >= 85) return "极度偏向";
+      if (pct >= 70) return "中度偏向";
+      if (pct > 50) return "轻度偏向";
+      if (pct === 50) return "完全居中";
+      return "";
+    }
+
+    function showResult() {
+      document.getElementById("loading-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      
+      let finalType = "";
+      finalType += scores.E > scores.I ? "E" : (scores.I > scores.E ? "I" : "E"); 
+      finalType += scores.S > scores.N ? "S" : (scores.N > scores.S ? "N" : "N"); 
+      finalType += scores.T > scores.F ? "T" : (scores.F > scores.T ? "F" : "F"); 
+      finalType += scores.J > scores.P ? "J" : (scores.P > scores.J ? "P" : "P"); 
+
+      document.getElementById("result-type").innerText = finalType;
+      document.getElementById("result-name").innerText = typeNames[finalType];
+
+      // 渲染维度进度条
+      const dims = [{ k1: 'E', k2: 'I' }, { k1: 'S', k2: 'N' }, { k1: 'T', k2: 'F' }, { k1: 'J', k2: 'P' }];
+      dims.forEach(d => {
+        let total = scores[d.k1] + scores[d.k2];
+        let p1 = 50, p2 = 50;
+        if (total > 0) {
+          p1 = Math.round((scores[d.k1] / total) * 100);
+          p2 = 100 - p1;
+        }
+        document.getElementById('bar-' + d.k1).style.width = p1 + '%';
+        document.getElementById('bar-' + d.k2).style.width = p2 + '%';
+        document.getElementById('pct-' + d.k1).innerText = p1 + '%';
+        document.getElementById('pct-' + d.k2).innerText = p2 + '%';
+        document.getElementById('note-' + d.k1).innerText = p1 >= 50 ? getNote(p1) : "";
+        document.getElementById('note-' + d.k2).innerText = p2 > 50 ? getNote(p2) : "";
+      });
+
+      // 如果是专家版，展示深度报告
+      if (currentMode === 'expert') {
+        const rep = expertReports[finalType];
+        document.getElementById("rep-strength").innerText = rep.strength;
+        document.getElementById("rep-blindness").innerText = rep.blindness;
+        document.getElementById("rep-relationship").innerText = rep.relationship;
+        
+        const careerList = document.getElementById("rep-career");
+        careerList.innerHTML = rep.career.map(c => `<li>${c}</li>`).join("");
+
+        document.getElementById("expert-report").classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
