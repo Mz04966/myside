@@ -10,6 +10,7 @@
     .nav { margin-bottom: 20px; font-size: 14px; }
     a { color: #0366d6; text-decoration: none; }
     h1 { margin-bottom: 30px; }
+    
     .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
     .game-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; overflow: hidden; text-decoration: none; color: #222; transition: 0.2s; }
     .game-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-color: #0366d6; }
@@ -27,7 +28,7 @@
   <div id="list" class="game-grid"></div>
 
   <script>
-    // 游戏列表（注意逗号和英文引号）
+    // 确保这里是纯粹的英文冒号和引号
     const games = [
       { name: "点击测试", desc: "测试用的游戏", icon: "🖱️", url: "./test.html" },
       { name: "贪吃蛇", desc: "经典键盘操作", icon: "🐍", url: "./snake.html" },
@@ -37,20 +38,15 @@
 
     const list = document.getElementById("list");
     
-    // 渲染卡片
-    if(games.length === 0) {
-      list.innerHTML = "<p>游戏还没放进来。</p>";
-    } else {
-      list.innerHTML = games.map(game => `
-        <a class="game-card" href="${game.url}">
-          <div class="game-cover">${game.icon}</div>
-          <div class="game-info">
-            <h3>${game.name}</h3>
-            <p>${game.desc}</p>
-          </div>
-        </a>
-      `).join("");
-    }
+    list.innerHTML = games.map(game => `
+      <a class="game-card" href="${game.url}">
+        <div class="game-cover">${game.icon}</div>
+        <div class="game-info">
+          <h3>${game.name}</h3>
+          <p>${game.desc}</p>
+        </div>
+      </a>
+    `).join("");
   </script>
 </body>
 </html>
