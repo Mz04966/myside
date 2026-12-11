@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小游戏 - 我的小站</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="nav"><a href="./index.html">← 首页</a></div>
+  <h1>小游戏</h1>
+  <p>把游戏文件放进 <code>games/</code> 文件夹，然后在下面数组里加一条链接。</p>
+  <div id="list"></div>
+
+  <script>
+    const games = [
+      // 示例：把 snake.html 放进 games/ 文件夹后，取消注释下面这条
+      // { name: "贪吃蛇", desc: "经典小游戏", url: "./games/snake.html" }
+    ];
+
+    const list = document.getElementById("list");
+    if (games.length === 0) {
+      list.innerHTML = "<p>游戏还没放进来，稍后更新。</p>";
+    } else {
+      list.innerHTML = games.map(item => `
+        <div class="card">
+          <h3>${item.name}</h3>
+          <div class="meta">${item.desc}</div>
+          <a class="btn" href="${item.url}">开始游戏</a>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>点击游戏</title>
+  <style>
+    body { text-align: center; padding-top: 100px; font-family: sans-serif; background: #f4f6f8; }
+    h1 { font-size: 80px; color: #0366d6; margin-bottom: 40px; }
+    button {
+      padding: 15px 40px; font-size: 24px; cursor: pointer;
+      background: #fff; border: 2px solid #0366d6; color: #0366d6;
+      border-radius: 10px; transition: 0.2s;
+    }
+    button:hover { background: #0366d6; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1 id="score">0</h1>
+  <button onclick="document.getElementById('score').innerText++">点我加分</button>
+</body>
+</html>
