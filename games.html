@@ -6,113 +6,44 @@
   <title>小游戏 - 我的小站</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-      background: #f4f6f8;
-      color: #222;
-      line-height: 1.6;
-      max-width: 900px; /* 游戏页稍微宽一点，方便排多列 */
-      margin: 0 auto;
-      padding: 40px 20px 80px;
-    }
+    body { font-family: sans-serif; background: #f4f6f8; max-width: 900px; margin: 0 auto; padding: 40px 20px; color: #222; }
     .nav { margin-bottom: 20px; font-size: 14px; }
-    .nav a { color: #0366d6; text-decoration: none; }
-    .nav a:hover { text-decoration: underline; }
-    h1 { font-size: 26px; margin-bottom: 30px; color: #111; }
-
-    /* 网格布局：一排一排的效果 */
-    .game-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 20px;
-    }
-
-    /* 单个游戏卡片 */
-    .game-card {
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      border: 1px solid #e3e6ea;
-      border-radius: 12px;
-      overflow: hidden;
-      text-decoration: none;
-      color: #222;
-      transition: all 0.2s ease;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-    .game-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-      border-color: #0366d6;
-    }
-
-    /* 卡片上半部分（用来放图标或占位背景） */
-    .game-cover {
-      height: 100px;
-      background: #f0f4f8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-    }
-
-    /* 卡片下半部分（文字信息） */
-    .game-info {
-      padding: 16px;
-      text-align: center;
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .game-info h3 {
-      font-size: 16px;
-      margin-bottom: 4px;
-      color: #111;
-    }
-    .game-info p {
-      font-size: 13px;
-      color: #777;
-    }
-
-    /* 手机屏幕适配 */
-    @media (max-width: 600px) {
-      .game-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .game-cover { height: 80px; font-size: 32px; }
-      .game-info { padding: 12px 8px; }
-    }
+    a { color: #0366d6; text-decoration: none; }
+    h1 { margin-bottom: 30px; }
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+    .game-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; overflow: hidden; text-decoration: none; color: #222; transition: 0.2s; }
+    .game-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); border-color: #0366d6; }
+    .game-cover { height: 100px; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+    .game-info { padding: 16px; text-align: center; }
+    .game-info h3 { font-size: 16px; margin-bottom: 4px; }
+    .game-info p { font-size: 13px; color: #777; }
+    @media (max-width: 600px) { .game-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
   </style>
 </head>
 <body>
   <div class="nav"><a href="./index.html">← 返回首页</a></div>
   <h1>小游戏</h1>
-
-  <!-- 游戏卡片容器 -->
+  
   <div id="list" class="game-grid"></div>
 
   <script>
-    // ★★★ 以后加新游戏，只改这个数组就行 ★★★
-    // icon 是卡片上显示的图标（也可以用 emoji），如果你有图片，也可以把 icon 换成图片地址
+    // 游戏列表（注意逗号和英文引号）
     const games = [
-      {
-        name: "点击测试",
-        desc: "测试用的游戏",
-        icon: "🖱️",
-        url: "./test.html"
-      }
-      // 加游戏示例：
-      // { name: "贪吃蛇", desc: "经典小游戏", icon: "🐍", url: "./games/snake.html" }
+      { name: "点击测试", desc: "测试用的游戏", icon: "🖱️", url: "./test.html" },
+      { name: "贪吃蛇", desc: "经典键盘操作", icon: "🐍", url: "./snake.html" },
+      { name: "井字棋", desc: "双人休闲对战", icon: "❌", url: "./tictactoe.html" },
+      { name: "MBTI 测试", desc: "测测你的人格类型", icon: "🧠", url: "./mbti.html" }
     ];
 
     const list = document.getElementById("list");
-
-    if (games.length === 0) {
-      list.innerHTML = "<p style='color:#888;'>暂时还没加游戏。</p>";
+    
+    // 渲染卡片
+    if(games.length === 0) {
+      list.innerHTML = "<p>游戏还没放进来。</p>";
     } else {
-      // 自动生成一排一排的卡片
       list.innerHTML = games.map(game => `
         <a class="game-card" href="${game.url}">
-          <div class="game-cover">${game.icon || "🎮"}</div>
+          <div class="game-cover">${game.icon}</div>
           <div class="game-info">
             <h3>${game.name}</h3>
             <p>${game.desc}</p>
