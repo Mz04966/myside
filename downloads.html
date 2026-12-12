@@ -41,29 +41,40 @@
   <div id="list" class="app-list"></div>
 
   <script>
-        const downloads = [
-      // 这是你原来的第一个软件
+           const downloads = [
+      // 1. 超级计算器
       {
-        name: "超级计算器",          
-        version: "v1.0.0",         
-        size: "6.66 MB",           
-        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png", 
-        desc: "这是一个非常强大的计算器。", 
-        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk" 
-      },  // 👈 注意：这里必须有英文逗号！
+        name: "超级计算器",
+        version: "v1.0.0",
+        size: "6.66 MB",
+        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png",
+        desc: "这是一个非常强大的计算器。",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk"
+      },
+      
+      // 2. 老教师语音盒
+      {
+        name: "老教师语音盒",
+        version: "1",
+        size: "30 MB",
+        // ⚠️ 提醒：你传了 icon.png 吗？如果没传，把这个换成 emoji，比如 icon: "🔊"
+        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/icon.png",
+        desc: "老教师语音盒。",
+        // 👇 已加上加速前缀
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/1/_1.04.apk"
+      }, // 👈 注意这里的逗号，第三个软件必须要它！
 
-      // 👇 这是你新加的软件
+      // 3. 👇 把你的新软件/游戏安装包写在这里 👇
       {
-        name: "老牧师语音盒",          
-        version: "1",         
-        size: "30 MB",           
-        icon: "https://raw.githubusercontent.com/Mz04966/myside/main/icon.png",  // 如果没有图片，可以先放个 Emoji 图标
-        desc: "老牧师语音。", 
-        // 👇 把你在第一步复制的链接粘贴在这里（记得前面加 https://gh-proxy.com/）
-        url: "https://github.com/Mz04966/myside/releases/download/1/_1.04.apk" 
+        name: "酒鬼女神的酒诡",
+        version: "v1.0",
+        size: "855 MB",
+        icon: "🎮", // 随便放个图标，或者写图片直链
+        desc: "神秘游戏",
+        // 这里粘贴你新上传的带 gh-proxy.com 的下载链接
+        url: "https://github.com/Mz04966/myside/releases/tag/2" 
       }
     ];
-
     const list = document.getElementById("list");
     
     if (downloads.length === 0) {
