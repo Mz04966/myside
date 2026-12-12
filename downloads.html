@@ -41,16 +41,26 @@
   <div id="list" class="app-list"></div>
 
   <script>
-    const downloads = [
+        const downloads = [
+      // 这是你原来的第一个软件
       {
         name: "超级计算器",          
         version: "v1.0.0",         
         size: "6.66 MB",           
-        // 👇 图片链接前面加上了 gh-proxy.com 加速，保证能加载出来
         icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png", 
-        desc: "这是一个非常强大的计算器。（注：本软件仅供学习交流）", 
-        // 👇 下载链接也换成了 gh-proxy.com 加速
+        desc: "这是一个非常强大的计算器。", 
         url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk" 
+      },  // 👈 注意：这里必须有英文逗号！
+
+      // 👇 这是你新加的软件
+      {
+        name: "老牧师语音盒",          
+        version: "1",         
+        size: "30 MB",           
+        icon: "🎮",  // 如果没有图片，可以先放个 Emoji 图标
+        desc: "这里写这个新软件的介绍。", 
+        // 👇 把你在第一步复制的链接粘贴在这里（记得前面加 https://gh-proxy.com/）
+        url: "https://github.com/Mz04966/myside/releases/download/1/_1.04.apk" 
       }
     ];
 
