@@ -15,7 +15,6 @@
     .app-card { display: flex; align-items: center; background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; padding: 20px; transition: all 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
     .app-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); border-color: #0366d6; }
     
-    /* 图标区域的样式（兼容图片和文字） */
     .app-icon { width: 64px; height: 64px; background: #f0f4f8; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-right: 20px; flex-shrink: 0; overflow: hidden; }
     .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
     
@@ -41,40 +40,68 @@
   <div id="list" class="app-list"></div>
 
   <script>
-           const downloads = [
-      // 1. 超级计算器
+    const downloads = [
+      // ===== 已经上传的 3 个软件 =====
       {
-        name: "超级计算器",
-        version: "v1.0.0",
-        size: "6.66 MB",
-        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png",
-        desc: "这是一个非常强大的计算器。",
-        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk"
+        name: "超级计算器",          
+        version: "v1.0.0",         
+        size: "6.66 MB",           
+        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png", 
+        desc: "这是一个非常强大的计算器。", 
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk" 
       },
-      
-      // 2. 老教师语音盒
       {
-        name: "老教师语音盒",
-        version: "1",
-        size: "30 MB",
-        // ⚠️ 提醒：你传了 icon.png 吗？如果没传，把这个换成 emoji，比如 icon: "🔊"
-        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/icon.png",
-        desc: "老教师语音盒。",
-        // 👇 已加上加速前缀
-        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/1/_1.04.apk"
-      }, // 👈 注意这里的逗号，第三个软件必须要它！
-
-      // 3. 👇 把你的新软件/游戏安装包写在这里 👇
-      {
-        name: "酒鬼女神的酒诡",
+        name: "老牧师语音盒",
         version: "v1.0",
-        size: "855 MB",
-        icon: "https://raw.githubusercontent.com/Mz04966/myside/refs/heads/main/b2.png", // 随便放个图标，或者写图片直链
-        desc: "神秘游戏",
-        // 这里粘贴你新上传的带 gh-proxy.com 的下载链接
-        url: "https://github.com/Mz04966/myside/releases/download/2/Pukey-Goddess-Rebuild-v1.0-APKVISION.apk" 
+        size: "30 MB",
+        icon: "https://raw.githubusercontent.com/Mz04966/myside/refs/heads/main/icon.png", 
+        desc: "老教师语音。",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/1/_1.04.apk" 
+      },
+      {
+        name: "酒鬼女神的酒馆",
+        version: "v1.0",
+        size: "836 MB",
+        icon: "🍷", 
+        desc: "大型安卓游戏安装包，下载后安装即可游玩。",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/2/Pukey-Goddess-Rebuild-v1.0-APKVISION.apk" 
+      },
+
+      // ===== 新加的 3 个软件（请替换这里的文字和链接）=====
+      
+      // 第 1 个新软件
+      {
+        name: "这里写软件名字1",
+        version: "v1.0",
+        size: "这里写大小，比如 20 MB",
+        icon: "📱", // 如果有图片链接，可以把📱换成图片链接
+        desc: "这里写软件1的简介。",
+        // 👇 注意：把你复制的链接粘贴到引号里面，不要漏了 https://gh-proxy.com/
+        url: "粘贴第1个新软件的链接（带加速前缀）"
+      },
+
+      // 第 2 个新软件（注意上面的 } 后面有逗号）
+      {
+        name: "这里写软件名字2",
+        version: "v1.0",
+        size: "这里写大小，比如 50 MB",
+        icon: "🎮",
+        desc: "这里写软件2的简介。",
+        url: "粘贴第2个新软件的链接（带加速前缀）"
+      },
+
+      // 第 3 个新软件（注意上面的 } 后面有逗号）
+      {
+        name: "这里写软件名字3",
+        version: "v1.0",
+        size: "这里写大小，比如 10 MB",
+        icon: "🛠️",
+        desc: "这里写软件3的简介。",
+        url: "粘贴第3个新软件的链接（带加速前缀）"
       }
+      // 🚨 注意：这是最后一个软件，后面千万不要加逗号！
     ];
+
     const list = document.getElementById("list");
     
     if (downloads.length === 0) {
