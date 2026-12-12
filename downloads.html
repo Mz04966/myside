@@ -17,7 +17,7 @@
     
     /* 图标区域的样式（兼容图片和文字） */
     .app-icon { width: 64px; height: 64px; background: #f0f4f8; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-right: 20px; flex-shrink: 0; overflow: hidden; }
-    .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; } /* 图片自适应填满 */
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
     
     .app-info { flex-grow: 1; }
     .app-info h2 { font-size: 18px; margin-bottom: 4px; color: #111; }
@@ -41,18 +41,16 @@
   <div id="list" class="app-list"></div>
 
   <script>
-    // ★★★ 以后加新软件，在这个数组里加就行 ★★★
     const downloads = [
       {
         name: "超级计算器",          
         version: "v1.0.0",         
         size: "6.66 MB",           
-        // 👇 这里填你刚才复制的真实图片链接！如果填 Emoji（比如 "🧮"）也能正常显示
-        icon: "https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png", 
-        // 👇 这里改你想写的简介
-        desc: "这是一个非常强大的计算器。", 
-        // 👇 这里是你刚才复制的 apk 下载链接
-        url: "https://ghfast.top/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk" 
+        // 👇 图片链接前面加上了 gh-proxy.com 加速，保证能加载出来
+        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_icon.png", 
+        desc: "这是一个非常强大的计算器。（注：本软件仅供学习交流）", 
+        // 👇 下载链接也换成了 gh-proxy.com 加速
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/v1.0.0/Pro.apk" 
       }
     ];
 
@@ -62,9 +60,8 @@
       list.innerHTML = "<p style='color:#888;'>暂时还没有软件。</p>";
     } else {
       list.innerHTML = downloads.map(app => {
-        // 自动判断：如果 icon 是网址（http开头），就用图片标签；否则直接显示文字/emoji
         let iconHtml = app.icon.startsWith("http") 
-          ? `<img src="${app.icon}" alt="${app.name}">` 
+          ? `<img src="${app.icon}" alt="${app.name}" onerror="this.style.display='none'; this.parentNode.innerText='📦';">` 
           : app.icon;
 
         return `
