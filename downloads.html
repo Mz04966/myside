@@ -35,13 +35,13 @@
 </head>
 <body>
   <div class="nav"><a href="./index.html">← 返回首页</a></div>
-  <h1>软件下载区  建议用edge游览器（应用商店下）</h1>
+  <h1>软件下载区 建议用edge浏览器（应用商店下）</h1>
   
   <div id="list" class="app-list"></div>
 
   <script>
     const downloads = [
-      // ===== 已经上传的 3 个软件 =====
+      // ===== 已经上传的软件 =====
       {
         name: "超级计算器",          
         version: "v1.0.0",         
@@ -66,40 +66,48 @@
         desc: "steam移植游戏。",
         url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/2/Pukey-Goddess-Rebuild-v1.0-APKVISION.apk" 
       },
-
-      // ===== 新加的 3 个软件（请替换这里的文字和链接）=====
-      
-      // 第 1 个新软件
       {
         name: "动漫共和国",
         version: "v1.0",
         size: "42 MB",
-        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/7j.png", // 如果有图片链接，可以把📱换成图片链接
+        icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/7j.png",
         desc: "免费看动漫。",
-        // 👇 注意：把你复制的链接粘贴到引号里面，不要漏了 https://gh-proxy.com/
-        url: "https://gh-proxy.com/https:/github.com/Mz04966/myside/releases/download/3/_1.0.0.8.apk"
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/3/_1.0.0.8.apk"
       },
-
-      // 第 2 个新软件（注意上面的 } 后面有逗号）
       {
         name: "大肥鱼桌宠",
         version: "v1.0",
-        size: " 283 MB",
+        size: "283 MB",
         icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_launcher.png",
         desc: "桌宠。",
-        url: "https://gh-proxy.com/https:/github.com/Mz04966/myside/releases/download/4/deepzhuochong.apk"
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/4/deepzhuochong.apk"
       },
-
-      // 第 3 个新软件（注意上面的 } 后面有逗号）
       {
         name: "MiraiMind",
         version: "v1.0",
-        size: " 236 MB",
+        size: "236 MB",
         icon: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/ic_launcher.webp",
-        desc: "据说是一个无限制Al。",
+        desc: "据说是一个无限制AI。",
         url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/5/MiraiMind.apk"
+      },
+
+      // ===== 下面新加 2 个软件 =====
+      {
+        name: "NB实验室",
+        version: "v1.0",
+        size: "这里写大小，比如 50 MB",
+        icon: "📱", // 有图片链接就换成 "https://gh-proxy.com/https://raw.githubusercontent.com/..."
+        desc: "这里写第1个新软件的简介。",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/6/NB._2.21.5.apk"
+      },
+      {
+        name: "MT管理器",
+        version: "v1.0",
+        size: "这里写大小，比如 80 MB",
+        icon: "🎮",
+        desc: "这里写第2个新软件的简介。",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/7/MT.apk"
       }
-      // 🚨 注意：这是最后一个软件，后面千万不要加逗号！
     ];
 
     const list = document.getElementById("list");
