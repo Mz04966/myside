@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>site</title>
   <style>
-    /* 样式直接写在这里面，不需要去管 style.css 了 */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
@@ -20,8 +19,7 @@
     h1 { font-size: 28px; margin-bottom: 6px; color: #111; }
     p { color: #666; font-size: 15px; }
     a { color: #0366d6; text-decoration: none; }
-    
-    /* 首页卡片网格布局 */
+
     .category-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -53,9 +51,9 @@
       justify-content: center;
       border-radius: 50%;
     }
-    h2 { font-size: 20px; margin-bottom: 4px; color: #111; }
-    
-    /* 手机屏幕适配 */
+    .category-card .info h2 { font-size: 20px; margin-bottom: 4px; color: #111; }
+    .category-card .info p { font-size: 14px; color: #666; }
+
     @media (max-width: 600px) {
       .category-grid { grid-template-columns: 1fr; }
       .category-card { padding: 18px; }
@@ -68,11 +66,9 @@
     <p></p>
   </header>
 
-  <!-- 分类容器，内容由下面的 JS 自动生成 -->
   <div id="category-list" class="category-grid"></div>
 
   <script>
-    // ★★★ 以后要加新分类，只改这个数组就行 ★★★
     const categories = [
       {
         name: "软件下载",
@@ -85,16 +81,15 @@
         desc: "单文件网页小游戏",
         icon: "🎮",
         url: "./games.html"
-      }，
+      },
       {
-        name: "壁纸专区",
+        name: "壁纸",
         desc: "动态壁纸预览与下载",
         icon: "🖼️",
         url: "./wallpapers.html"
       }
     ];
 
-    // 自动生成首页卡片
     const container = document.getElementById("category-list");
     container.innerHTML = categories.map(cat => `
       <a class="category-card" href="${cat.url}">
