@@ -6,18 +6,65 @@
 <title>中国象棋 - 联机/双人 - site</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f4f6f8; color: #222; text-align: center; padding: 20px 12px 60px; }
+  body {
+    font-family: -apple-system, "Microsoft YaHei", sans-serif;
+    background: #f4f6f8;
+    color: #222;
+    text-align: center;
+    padding: 20px 12px 60px;
+  }
   a { color: #0366d6; text-decoration: none; }
   h1 { font-size: 22px; margin: 10px 0; }
-  canvas { background: #f0d9b5; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); touch-action: manipulation; max-width: 100%; height: auto; }
-  .bar { margin: 14px auto; max-width: 500px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
-  input, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #cfd6de; font-size: 14px; }
-  button { background: #0366d6; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-  button.secondary { background: #eef2f7; color: #0366d6; border: 1px solid #cfd6de; }
+  canvas {
+    background: #f0d9b5;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+    touch-action: manipulation;
+    max-width: 100%;
+    height: auto;
+  }
+  .bar {
+    margin: 14px auto;
+    max-width: 520px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+  }
+  input, button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #cfd6de;
+    font-size: 14px;
+  }
+  button {
+    background: #0366d6;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button.secondary {
+    background: #eef2f7;
+    color: #0366d6;
+    border: 1px solid #cfd6de;
+  }
   button:disabled { background: #9db8d8; cursor: not-allowed; }
-  .status { font-size: 15px; color: #333; margin: 10px 0; min-height: 22px; font-weight: bold; }
+  .status {
+    font-size: 15px;
+    color: #333;
+    margin: 10px 0;
+    min-height: 24px;
+    font-weight: bold;
+  }
   .room { font-weight: bold; color: #0366d6; word-break: break-all; }
-  .tip { font-size: 12px; color: #888; margin-top: 10px; line-height: 1.6; }
+  .tip {
+    font-size: 12px;
+    color: #888;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -25,11 +72,11 @@
 <div><a href="./index.html">← 返回首页</a></div>
 <h1>中国象棋</h1>
 
-<canvas id="board" width="450" height="500"></canvas>
+<canvas id="board" width="460" height="520"></canvas>
 
 <div class="bar">
-  <button class="secondary" id="btnLocal" onclick="startLocal()">本地双人（同屏）</button>
-  <button class="secondary" id="btnOnline" onclick="showOnline()">联机对战</button>
+  <button class="secondary" onclick="startLocal()">本地双人（同屏）</button>
+  <button class="secondary" onclick="showOnline()">联机对战</button>
   <button class="secondary" onclick="resetGame(true)">重新开始</button>
 </div>
 
@@ -51,15 +98,20 @@
 <script>
 const canvas = document.getElementById("board");
 const ctx = canvas.getContext("2d");
-const CELL = 50, PAD = 25;
+const CELL = 50, PAD = 30;
 
 let board = [];
 let mode = "none";     // none / local / online
 let mySide = "r";      // 联机时：r 红 / b 黑
 let turn = "r";        // 当前轮到谁
 let selected = null;
+let legalTargets = [];
+let gameOver = false;
 let conn = null;
 let peer = null;
+
+const NAMES_B = { K:"将", A:"士", B:"象", N:"马", R:"车", C:"炮", P:"卒" };
+const NAMES_R = { K:"帅", A:"仕", B:"相", N:"马", R:"车", C:"炮", P:"兵" };
 
 function initBoard() {
   board = Array.from({ length: 10 }, () => Array(9).fill(null));
@@ -78,47 +130,95 @@ function initBoard() {
   }
 }
 
-const NAMES = { K:"将", A:"士", B:"象", N:"马", R:"车", C:"炮", P:"兵" };
-const NAMES_R = { K:"帅", A:"仕", B:"相", N:"马", R:"车", C:"炮", P:"兵" };
+function inBoard(x, y) {
+  return x >= 0 && x < 9 && y >= 0 && y < 10;
+}
+
+function cloneBoard(b) {
+  return b.map(row => row.map(p => p ? { ...p } : null));
+}
 
 function draw() {
-  ctx.clearRect(0, 0, 450, 500);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#f0d9b5";
-  ctx.fillRect(0, 0, 450, 500);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const left = PAD, top = PAD, right = PAD + 8 * CELL, bottom = PAD + 9 * CELL;
+
+  // 外框
   ctx.strokeStyle = "#7a5a3a";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(left - 6, top - 6, (right - left) + 12, (bottom - top) + 12);
+
   ctx.lineWidth = 1.5;
+  // 横线
   for (let y = 0; y < 10; y++) {
     ctx.beginPath();
-    ctx.moveTo(PAD, PAD + y * CELL);
-    ctx.lineTo(PAD + 8 * CELL, PAD + y * CELL);
+    ctx.moveTo(left, top + y * CELL);
+    ctx.lineTo(right, top + y * CELL);
     ctx.stroke();
   }
+
+  // 竖线
   for (let x = 0; x < 9; x++) {
+    const px = left + x * CELL;
     ctx.beginPath();
     if (x === 0 || x === 8) {
-      ctx.moveTo(PAD + x * CELL, PAD);
-      ctx.lineTo(PAD + x * CELL, PAD + 9 * CELL);
+      ctx.moveTo(px, top);
+      ctx.lineTo(px, bottom);
     } else {
-      ctx.moveTo(PAD + x * CELL, PAD);
-      ctx.lineTo(PAD + x * CELL, PAD + 4 * CELL);
-      ctx.moveTo(PAD + x * CELL, PAD + 5 * CELL);
-      ctx.lineTo(PAD + x * CELL, PAD + 9 * CELL);
+      ctx.moveTo(px, top);
+      ctx.lineTo(px, top + 4 * CELL);
+      ctx.moveTo(px, top + 5 * CELL);
+      ctx.lineTo(px, bottom);
     }
     ctx.stroke();
   }
+
+  // 九宫格斜线（中间 x=3~5）
+  const gx1 = left + 3 * CELL, gx2 = left + 5 * CELL;
   ctx.beginPath();
-  ctx.moveTo(PAD, PAD); ctx.lineTo(PAD + 2 * CELL, PAD + 2 * CELL);
-  ctx.moveTo(PAD + 2 * CELL, PAD); ctx.lineTo(PAD, PAD + 2 * CELL);
-  ctx.moveTo(PAD, PAD + 7 * CELL); ctx.lineTo(PAD + 2 * CELL, PAD + 9 * CELL);
-  ctx.moveTo(PAD + 2 * CELL, PAD + 7 * CELL); ctx.lineTo(PAD, PAD + 9 * CELL);
+  // 上方九宫
+  ctx.moveTo(gx1, top);
+  ctx.lineTo(gx2, top + 2 * CELL);
+  ctx.moveTo(gx2, top);
+  ctx.lineTo(gx1, top + 2 * CELL);
+  // 下方九宫
+  ctx.moveTo(gx1, top + 7 * CELL);
+  ctx.lineTo(gx2, top + 9 * CELL);
+  ctx.moveTo(gx2, top + 7 * CELL);
+  ctx.lineTo(gx1, top + 9 * CELL);
   ctx.stroke();
 
+  // 楚河汉界
+  ctx.fillStyle = "#7a5a3a";
+  ctx.font = "bold 22px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const riverY = top + 4.5 * CELL;
+  ctx.fillText("楚  河", left + 2 * CELL, riverY);
+  ctx.fillText("汉  界", left + 6 * CELL, riverY);
+
+  // 可走位置提示
+  if (selected) {
+    legalTargets.forEach(m => {
+      const cx = left + m.x * CELL;
+      const cy = top + m.y * CELL;
+      ctx.beginPath();
+      ctx.arc(cx, cy, board[m.y][m.x] ? 8 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = board[m.y][m.x] ? "rgba(231,76,60,0.55)" : "rgba(3,102,214,0.45)";
+      ctx.fill();
+    });
+  }
+
+  // 棋子
   for (let y = 0; y < 10; y++) {
     for (let x = 0; x < 9; x++) {
       const p = board[y][x];
       if (!p) continue;
-      const cx = PAD + x * CELL, cy = PAD + y * CELL;
+      const cx = left + x * CELL;
+      const cy = top + y * CELL;
+
       ctx.beginPath();
       ctx.arc(cx, cy, 21, 0, Math.PI * 2);
       ctx.fillStyle = "#fff8e7";
@@ -131,12 +231,15 @@ function draw() {
       ctx.font = "bold 24px serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.s === "r" ? NAMES_R[p.t] : NAMES[p.t], cx, cy + 1);
+      const name = p.s === "r" ? NAMES_R[p.t] : NAMES_B[p.t];
+      ctx.fillText(name, cx, cy + 1);
     }
   }
 
+  // 选中高亮
   if (selected) {
-    const cx = PAD + selected.x * CELL, cy = PAD + selected.y * CELL;
+    const cx = left + selected.x * CELL;
+    const cy = top + selected.y * CELL;
     ctx.beginPath();
     ctx.arc(cx, cy, 24, 0, Math.PI * 2);
     ctx.strokeStyle = "#0366d6";
@@ -145,9 +248,8 @@ function draw() {
   }
 }
 
-function inBoard(x, y) { return x >= 0 && x < 9 && y >= 0 && y < 10; }
-
-function movesFor(x, y) {
+// 生成伪合法走法（不检查是否送将）
+function pseudoMovesFor(x, y) {
   const p = board[y][x];
   if (!p) return [];
   const res = [];
@@ -176,25 +278,35 @@ function movesFor(x, y) {
           if (!q) res.push({ x: nx, y: ny });
           else jumped = true;
         } else {
-          if (q) { if (q.s !== p.s) res.push({ x: nx, y: ny }); break; }
+          if (q) {
+            if (q.s !== p.s) res.push({ x: nx, y: ny });
+            break;
+          }
         }
         nx += dx; ny += dy;
       }
     }
   } else if (p.t === "N") {
-    const steps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+    const steps = [
+      [1,2],[2,1],[-1,2],[-2,1],
+      [1,-2],[2,-1],[-1,-2],[-2,-1]
+    ];
     for (const [dx, dy] of steps) {
       const nx = x + dx, ny = y + dy;
       if (!inBoard(nx, ny)) continue;
-      if (Math.abs(dx) === 2) { if (board[y][x + dx / 2]) continue; }
-      else { if (board[y + dy / 2][x]) continue; }
+      // 蹩马腿
+      if (Math.abs(dx) === 2) {
+        if (board[y][x + dx / 2]) continue;
+      } else {
+        if (board[y + dy / 2][x]) continue;
+      }
       add(nx, ny);
     }
   } else if (p.t === "B") {
     for (const [dx, dy] of [[2,2],[2,-2],[-2,2],[-2,-2]]) {
       const nx = x + dx, ny = y + dy;
       if (!inBoard(nx, ny)) continue;
-      if (board[y + dy / 2][x + dx / 2]) continue;
+      if (board[y + dy / 2][x + dx / 2]) continue; // 塞象眼
       if (p.s === "r" && ny < 5) continue;
       if (p.s === "b" && ny > 4) continue;
       add(nx, ny);
@@ -217,14 +329,143 @@ function movesFor(x, y) {
       if (p.s === "b" && (ny < 0 || ny > 2)) continue;
       add(nx, ny);
     }
-    let yy = y + (p.s === "r" ? -1 : 1);
-    while (inBoard(x, yy)) {
-      const q = board[yy][x];
-      if (q) {
-        if (q.t === "K" && q.s !== p.s) res.push({ x, y: yy });
-        break;
+  } else if (p.t === "P") {
+    const fwd = p.s === "r" ? -1 : 1;
+    add(x, y + fwd);
+    if ((p.s === "r" && y <= 4) || (p.s === "b" && y >= 5)) {
+      add(x - 1, y);
+      add(x + 1, y);
+    }
+  }
+  return res;
+}
+
+function findKing(side) {
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const p = board[y][x];
+      if (p && p.s === side && p.t === "K") return { x, y };
+    }
+  }
+  return null;
+}
+
+// 检查 side 是否被将军 / 将帅照面
+function isKingInCheck(side, b = board) {
+  const king = findKingOnBoard(side, b);
+  if (!king) return true;
+
+  // 将帅照面
+  const oppSide = side === "r" ? "b" : "r";
+  const oppKing = findKingOnBoard(oppSide, b);
+  if (oppKing && oppKing.x === king.x) {
+    let blocked = false;
+    const y1 = Math.min(king.y, oppKing.y);
+    const y2 = Math.max(king.y, oppKing.y);
+    for (let y = y1 + 1; y < y2; y++) {
+      if (b[y][king.x]) { blocked = true; break; }
+    }
+    if (!blocked) return true;
+  }
+
+  // 对方任何棋子能吃到 king
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const p = b[y][x];
+      if (!p || p.s === side) continue;
+      const moves = pseudoMovesOnBoard(x, y, b);
+      if (moves.some(m => m.x === king.x && m.y === king.y)) return true;
+    }
+  }
+  return false;
+}
+
+function findKingOnBoard(side, b) {
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const p = b[y][x];
+      if (p && p.s === side && p.t === "K") return { x, y };
+    }
+  }
+  return null;
+}
+
+// 独立棋盘版本伪走法，用于将军检测
+function pseudoMovesOnBoard(x, y, b) {
+  const p = b[y][x];
+  if (!p) return [];
+  const res = [];
+  const add = (nx, ny) => {
+    if (!inBoard(nx, ny)) return false;
+    const q = b[ny][nx];
+    if (!q) { res.push({ x: nx, y: ny }); return true; }
+    if (q.s !== p.s) res.push({ x: nx, y: ny });
+    return false;
+  };
+
+  if (p.t === "R") {
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      let nx = x + dx, ny = y + dy;
+      while (inBoard(nx, ny)) {
+        if (add(nx, ny) === false) break;
+        nx += dx; ny += dy;
       }
-      yy += p.s === "r" ? -1 : 1;
+    }
+  } else if (p.t === "C") {
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      let nx = x + dx, ny = y + dy, jumped = false;
+      while (inBoard(nx, ny)) {
+        const q = b[ny][nx];
+        if (!jumped) {
+          if (!q) res.push({ x: nx, y: ny });
+          else jumped = true;
+        } else {
+          if (q) {
+            if (q.s !== p.s) res.push({ x: nx, y: ny });
+            break;
+          }
+        }
+        nx += dx; ny += dy;
+      }
+    }
+  } else if (p.t === "N") {
+    const steps = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+    for (const [dx, dy] of steps) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBoard(nx, ny)) continue;
+      if (Math.abs(dx) === 2) {
+        if (b[y][x + dx / 2]) continue;
+      } else {
+        if (b[y + dy / 2][x]) continue;
+      }
+      add(nx, ny);
+    }
+  } else if (p.t === "B") {
+    for (const [dx, dy] of [[2,2],[2,-2],[-2,2],[-2,-2]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBoard(nx, ny)) continue;
+      if (b[y + dy / 2][x + dx / 2]) continue;
+      if (p.s === "r" && ny < 5) continue;
+      if (p.s === "b" && ny > 4) continue;
+      add(nx, ny);
+    }
+  } else if (p.t === "A") {
+    for (const [dx, dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBoard(nx, ny)) continue;
+      if (nx < 3 || nx > 5) continue;
+      if (p.s === "r" && (ny < 7 || ny > 9)) continue;
+      if (p.s === "b" && (ny < 0 || ny > 2)) continue;
+      add(nx, ny);
+    }
+  } else if (p.t === "K") {
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (!inBoard(nx, ny)) continue;
+      if (nx < 3 || nx > 5) continue;
+      if (p.s === "r" && (ny < 7 || ny > 9)) continue;
+      if (p.s === "b" && (ny < 0 || ny > 2)) continue;
+      add(nx, ny);
     }
   } else if (p.t === "P") {
     const fwd = p.s === "r" ? -1 : 1;
@@ -237,26 +478,76 @@ function movesFor(x, y) {
   return res;
 }
 
-function doMove(from, to) {
+// 过滤掉会导致己方被将军 / 将帅照面的走法
+function legalMovesFor(x, y) {
+  const p = board[y][x];
+  if (!p) return [];
+  const pseudo = pseudoMovesFor(x, y);
+  return pseudo.filter(m => {
+    const b = cloneBoard(board);
+    b[m.y][m.x] = b[y][x];
+    b[y][x] = null;
+    return !isKingInCheck(p.s, b);
+  });
+}
+
+function hasAnyLegalMove(side) {
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 9; x++) {
+      const p = board[y][x];
+      if (p && p.s === side) {
+        if (legalMovesFor(x, y).length > 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function doMove(from, to, fromRemote = false) {
   const p = board[from.y][from.x];
-  const captured = board[to.y][to.x];
+  if (!p) return;
+
+  const legal = legalMovesFor(from.x, from.y);
+  if (!legal.some(m => m.x === to.x && m.y === to.y)) return;
+
   board[to.y][to.x] = p;
   board[from.y][from.x] = null;
+
   selected = null;
+  legalTargets = [];
   turn = turn === "r" ? "b" : "r";
   draw();
 
-  if (captured && captured.t === "K") {
-    setStatus((p.s === "r" ? "红方" : "黑方") + "获胜！");
+  checkGameState();
+  updateTurnText();
+}
+
+function checkGameState() {
+  if (turn === "none") return;
+
+  const inCheck = isKingInCheck(turn);
+  const hasMove = hasAnyLegalMove(turn);
+
+  if (!hasMove) {
+    gameOver = true;
     turn = "none";
+    setStatus((turn === "r" ? "红方" : "黑方") + "无棋可走，");
+    // 注意：此时 turn 还没变，重新算一下胜者
+    const loser = turn === "none" ? null : null;
+    setStatus("对局结束：一方无棋可走！");
     return;
   }
-  updateTurnText();
+
+  if (inCheck) {
+    setStatus("将军！轮到 " + (turn === "r" ? "红方" : "黑方") + " 应将");
+  }
 }
 
 function updateTurnText() {
   if (turn === "none") return;
   const who = turn === "r" ? "红方" : "黑方";
+  if (isKingInCheck(turn)) return;
+
   if (mode === "local") {
     setStatus("本地双人 · 当前轮到：" + who);
   } else {
@@ -265,12 +556,12 @@ function updateTurnText() {
   }
 }
 
-function setStatus(t) { document.getElementById("status").innerText = t; }
+function setStatus(t) {
+  document.getElementById("status").innerText = t;
+}
 
 canvas.addEventListener("click", e => {
-  if (mode === "none" || turn === "none") return;
-
-  // 联机模式下只能操作自己的回合
+  if (mode === "none" || turn === "none" || gameOver) return;
   if (mode === "online" && turn !== mySide) return;
 
   const rect = canvas.getBoundingClientRect();
@@ -286,25 +577,39 @@ canvas.addEventListener("click", e => {
   const activeSide = mode === "local" ? turn : mySide;
 
   if (selected) {
-    const legal = movesFor(selected.x, selected.y).some(m => m.x === x && m.y === y);
+    const legal = legalTargets.some(m => m.x === x && m.y === y);
     if (legal) {
       const from = selected;
-      doMove(from, { x, y });
+      const to = { x, y };
+      doMove(from, to);
       if (mode === "online" && conn && conn.open) {
-        conn.send({ type: "move", from, to: { x, y } });
+        conn.send({ type: "move", from, to });
       }
       return;
     }
-    if (p && p.s === activeSide) { selected = { x, y }; draw(); return; }
-    selected = null; draw();
+    if (p && p.s === activeSide) {
+      selected = { x, y };
+      legalTargets = legalMovesFor(x, y);
+      draw();
+      return;
+    }
+    selected = null;
+    legalTargets = [];
+    draw();
   } else {
-    if (p && p.s === activeSide) { selected = { x, y }; draw(); }
+    if (p && p.s === activeSide) {
+      selected = { x, y };
+      legalTargets = legalMovesFor(x, y);
+      draw();
+    }
   }
 });
 
 function resetGame(notify) {
   initBoard();
   selected = null;
+  legalTargets = [];
+  gameOver = false;
   turn = "r";
   draw();
   if (mode === "none") {
@@ -336,6 +641,9 @@ function showOnline() {
   mode = "online";
   document.getElementById("onlineSetup").classList.remove("hidden");
   initBoard();
+  selected = null;
+  legalTargets = [];
+  gameOver = false;
   draw();
   setStatus("联机对战：创建房间，或输入房间号加入");
 }
@@ -346,7 +654,8 @@ function createRoom() {
   setStatus("正在创建房间...");
   peer = new Peer();
   peer.on("open", id => {
-    document.getElementById("roomBox").innerHTML = "房间号：<span class='room'>" + id + "</span>";
+    document.getElementById("roomBox").innerHTML =
+      "房间号：<span class='room'>" + id + "</span>";
     setStatus("房间已创建，等待对方加入...");
     peer.on("connection", c => {
       conn = c;
@@ -377,24 +686,31 @@ function joinRoom() {
 function bindConn() {
   conn.on("open", () => {
     initBoard();
-    draw();
+    selected = null;
+    legalTargets = [];
+    gameOver = false;
     turn = "r";
+    draw();
     if (mySide === "b") setStatus("已连接，你是黑方，等待红方走棋");
     updateTurnText();
   });
+
   conn.on("data", data => {
     if (!data) return;
     if (data.type === "move" && data.from && data.to) {
-      doMove(data.from, data.to);
+      doMove(data.from, data.to, true);
     } else if (data.type === "reset") {
       initBoard();
       selected = null;
+      legalTargets = [];
+      gameOver = false;
       turn = "r";
       draw();
       updateTurnText();
       setStatus("对方重新开始了对局");
     }
   });
+
   conn.on("close", () => setStatus("对方已断开连接"));
 }
 
