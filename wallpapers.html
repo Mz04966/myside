@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>壁纸专区 - site</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Microsoft YaHei", sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      line-height: 1.6;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .nav { margin-bottom: 20px; font-size: 14px; }
+    a { color: #0366d6; text-decoration: none; }
+    h1 { font-size: 26px; margin-bottom: 8px; color: #111; }
+    h2 { font-size: 20px; margin: 30px 0 14px; color: #111; }
+    .sub { color: #666; font-size: 14px; margin-bottom: 24px; }
+
+    /* 引擎下载卡片 */
+    .engine-card {
+      display: flex; align-items: center; gap: 16px;
+      background: #fff; border: 1px solid #e3e6ea;
+      border-radius: 12px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      flex-wrap: wrap;
+    }
+    .engine-icon {
+      width: 60px; height: 60px; border-radius: 14px;
+      background: #f0f4f8; display: flex; align-items: center;
+      justify-content: center; font-size: 30px; overflow: hidden;
+      flex-shrink: 0;
+    }
+    .engine-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .engine-info { flex: 1; min-width: 180px; }
+    .engine-info h3 { font-size: 17px; margin-bottom: 4px; }
+    .engine-info p { font-size: 13px; color: #666; }
+    .btn {
+      display: inline-block; background: #0366d6; color: #fff;
+      padding: 9px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: bold; white-space: nowrap;
+    }
+    .btn:hover { background: #0256b4; }
+
+    /* 壁纸网格 */
+    .wallpaper-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .wallpaper-card {
+      background: #fff; border: 1px solid #e3e6ea;
+      border-radius: 12px; overflow: hidden;
+      transition: 0.2s;
+    }
+    .wallpaper-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      border-color: #0366d6;
+    }
+    .preview-wrap {
+      position: relative; height: 140px; background: #111;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .preview-wrap img,
+    .preview-wrap video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .badge {
+      position: absolute; left: 8px; top: 8px;
+      background: rgba(0,0,0,0.65); color: #fff;
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    }
+    .card-body { padding: 14px; }
+    .card-body h3 { font-size: 16px; margin-bottom: 4px; }
+    .card-body p { font-size: 13px; color: #777; margin-bottom: 10px; }
+    .card-actions { display: flex; gap: 8px; }
+    .small-btn {
+      flex: 1; text-align: center; padding: 8px 10px;
+      border-radius: 6px; font-size: 13px; font-weight: bold;
+      border: none; cursor: pointer;
+    }
+    .run-btn { background: #0366d6; color: #fff; }
+    .dl-btn { background: #eef2f7; color: #0366d6; }
+
+    /* 全屏预览 */
+    #overlay {
+      position: fixed; inset: 0; background: #000;
+      z-index: 9999; display: none;
+    }
+    #overlay.show { display: block; }
+    #overlay video {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    #overlay iframe {
+      width: 100%; height: 100%; border: none; background: #000;
+    }
+    #closeBtn {
+      position: fixed; top: 14px; right: 14px; z-index: 10000;
+      background: rgba(0,0,0,0.65); color: #fff;
+      border: 1px solid #fff; padding: 8px 14px;
+      border-radius: 8px; font-size: 14px; cursor: pointer;
+    }
+
+    .tip {
+      margin-top: 28px; padding: 14px;
+      background: #fff; border: 1px solid #e3e6ea;
+      border-radius: 10px; font-size: 13px; color: #666;
+    }
+
+    @media (max-width: 600px) {
+      .wallpaper-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .preview-wrap { height: 110px; }
+      .card-body { padding: 10px; }
+      .card-actions { flex-direction: column; }
+      .engine-card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="./index.html">← 返回首页</a></div>
+  <h1>壁纸专区</h1>
+  <p class="sub">在线预览壁纸，下载后用手机壁纸引擎设为动态壁纸。</p>
+
+  <h2>📱 手机壁纸引擎</h2>
+  <div id="engineBox"></div>
+
+  <h2>🖼️ 壁纸列表</h2>
+  <div id="wallpaperList" class="wallpaper-grid"></div>
+
+  <div class="tip">
+    <strong>使用方法：</strong><br>
+    1. 先下载并安装上面的“手机壁纸引擎”。<br>
+    2. 在下面选择喜欢的壁纸，点击“下载壁纸”。<br>
+    3. 打开壁纸引擎，导入刚下载的 mp4 壁纸，设为桌面动态壁纸。<br>
+    4. 如果壁纸是网页互动壁纸，则需要在支持网页的壁纸引擎中打开，或先在线预览。
+  </div>
+
+  <div id="overlay">
+    <button id="closeBtn" onclick="closeOverlay()">退出全屏</button>
+    <div id="overlayContent" style="width:100%;height:100%;"></div>
+  </div>
+
+  <script>
+    // ===== 1. 手机壁纸引擎安装包 =====
+    const engine = {
+      name: "手机视频壁纸引擎",
+      version: "v1.0",
+      size: "这里写大小，比如 20 MB",
+      icon: "📱", // 可换成图片链接
+      desc: "支持导入本地视频/壁纸并设为动态壁纸。",
+      // 👇 上传 APK 到 Releases 后，复制链接并加 https://gh-proxy.com/
+      url: "这里粘贴壁纸引擎APK的加速下载链接"
+    };
+
+    const engineBox = document.getElementById("engineBox");
+    const engineIcon = engine.icon.startsWith("http")
+      ? `<img src="${engine.icon}" alt="${engine.name}" onerror="this.parentNode.innerText='📱';">`
+      : engine.icon;
+
+    engineBox.innerHTML = `
+      <div class="engine-card">
+        <div class="engine-icon">${engineIcon}</div>
+        <div class="engine-info">
+          <h3>${engine.name} ${engine.version}</h3>
+          <p>${engine.desc}（${engine.size}）</p>
+        </div>
+        <a class="btn" href="${engine.url}" target="_blank">下载引擎 APK</a>
+      </div>
+    `;
+
+    // ===== 2. 壁纸列表 =====
+    // type: "video" 视频壁纸（mp4/webm） | "web" 网页互动壁纸
+    const wallpapers = [
+      {
+        name: "示例动态壁纸",
+        desc: "视频循环壁纸",
+        type: "video",
+        size: "10 MB",
+        cover: "https://gh-proxy.com/https://raw.githubusercontent.com/Mz04966/myside/main/b2.png",
+        url: "https://gh-proxy.com/https://github.com/Mz04966/myside/releases/download/8/demo.mp4"
+      }
+    ];
+
+    const wallpaperList = document.getElementById("wallpaperList");
+
+    if (wallpapers.length === 0) {
+      wallpaperList.innerHTML = "<p style='color:#888;'>还没有壁纸。</p>";
+    } else {
+      wallpaperList.innerHTML = wallpapers.map((wp, index) => `
+        <div class="wallpaper-card">
+          <div class="preview-wrap">
+            ${wp.cover
+              ? `<img src="${wp.cover}" alt="${wp.name}">`
+              : `<video src="${wp.url}" muted playsinline preload="metadata"></video>`
+            }
+            <span class="badge">${wp.type === "video" ? "动态视频" : "互动网页"}</span>
+          </div>
+          <div class="card-body">
+            <h3>${wp.name}</h3>
+            <p>${wp.desc} · ${wp.size || ""}</p>
+            <div class="card-actions">
+              <button class="small-btn run-btn" onclick="runWallpaper(${index})">全屏预览</button>
+              <a class="small-btn dl-btn" href="${wp.url}" target="_blank">下载壁纸</a>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function runWallpaper(index) {
+      const wp = wallpapers[index];
+      const overlay = document.getElementById("overlay");
+      const content = document.getElementById("overlayContent");
+
+      if (wp.type === "video") {
+        content.innerHTML = `<video src="${wp.url}" autoplay loop muted playsinline controls></video>`;
+      } else {
+        content.innerHTML = `<iframe src="${wp.url}"></iframe>`;
+      }
+      overlay.classList.add("show");
+    }
+
+    function closeOverlay() {
+      document.getElementById("overlayContent").innerHTML = "";
+      document.getElementById("overlay").classList.remove("show");
+    }
+  </script>
+</body>
+</html>
